@@ -49,10 +49,25 @@ function normalizeRecord(args: Record<string, SqlValue | undefined>): Record<str
   return out;
 }
 
-function toInArgs(args?: SqlArgs): InArgs | undefined {
+/** Turso counts every named arg; drop keys that are not placeholders in the SQL. */
+function namedArgsForSql(sql: string, args: Record<string, SqlValue | undefined>): Record<string, InValue> {
+  const names = new Set(
+    [...sql.matchAll(/@([A-Za-z_][A-Za-z0-9_]*)|:([A-Za-z_][A-Za-z0-9_]*)/g)].map(
+      (match) => match[1] ?? match[2]
+    )
+  );
+  if (names.size === 0) return normalizeRecord(args);
+  const out: Record<string, InValue> = {};
+  for (const name of names) {
+    out[name] = args[name] === undefined ? null : args[name];
+  }
+  return out;
+}
+
+function toInArgs(sql: string, args?: SqlArgs): InArgs | undefined {
   if (args === undefined) return undefined;
   if (Array.isArray(args)) return args.map((value) => (value === undefined ? null : value));
-  return normalizeRecord(args);
+  return namedArgsForSql(sql, args);
 }
 
 function rowsOf<T>(result: ResultSet): T[] {
@@ -109,7 +124,7 @@ function wrapRemote(client: Client): SqlDb {
       await client.executeMultiple(sql);
     },
     async all<T>(sql: string, args?: SqlArgs) {
-      const result = await client.execute({ sql, args: toInArgs(args) });
+      const result = await client.execute({ sql, args: toInArgs(sql, args) });
       return rowsOf<T>(result);
     },
     async get<T>(sql: string, args?: SqlArgs) {
@@ -117,14 +132,14 @@ function wrapRemote(client: Client): SqlDb {
       return rows[0];
     },
     async run(sql, args) {
-      const result = await client.execute({ sql, args: toInArgs(args) });
+      const result = await client.execute({ sql, args: toInArgs(sql, args) });
       return { changes: result.rowsAffected };
     },
     async batch(statements) {
       if (statements.length === 0) return;
       const prepared = statements.map((statement) => ({
         sql: statement.sql,
-        args: toInArgs(statement.args),
+        args: toInArgs(statement.sql, statement.args),
       }));
       try {
         await client.batch(prepared, "write");

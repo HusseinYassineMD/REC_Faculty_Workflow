@@ -322,26 +322,49 @@ export async function saveIntakeRows(input: {
     saved.push(kind.includes("trainee") ? "trainee" : kind.includes("scholar") ? "scholar" : "person");
   }
   if (input.faculty) {
+    const faculty = input.faculty as FacultyInsert & { notes?: string | null };
     statements.push({
       sql: `INSERT INTO faculty (
         last_name, first_name, title, institution_department, theme, research_area,
-        executive_committee, email, mentor_active_start, mentor_active_end
+        executive_committee, email, mentor_active_start, mentor_active_end, notes
       ) VALUES (
         @last_name, @first_name, @title, @institution_department, @theme, @research_area,
-        @executive_committee, @email, @mentor_active_start, @mentor_active_end
+        @executive_committee, @email, @mentor_active_start, @mentor_active_end, @notes
       )`,
-      args: input.faculty,
+      args: {
+        last_name: faculty.last_name,
+        first_name: faculty.first_name,
+        title: faculty.title,
+        institution_department: faculty.institution_department,
+        theme: faculty.theme,
+        research_area: faculty.research_area,
+        executive_committee: faculty.executive_committee,
+        email: faculty.email,
+        mentor_active_start: faculty.mentor_active_start,
+        mentor_active_end: faculty.mentor_active_end,
+        notes: faculty.notes ?? null,
+      },
     });
     saved.push("faculty");
   }
   if (input.program) {
+    const program = input.program as ProgramInsert & { notes?: string | null };
     statements.push({
       sql: `INSERT INTO training_programs (
-        program, trainees_per_year, minority_researchers, focus, preceptor, program_start, program_end
+        program, trainees_per_year, minority_researchers, focus, preceptor, program_start, program_end, notes
       ) VALUES (
-        @program, @trainees_per_year, @minority_researchers, @focus, @preceptor, @program_start, @program_end
+        @program, @trainees_per_year, @minority_researchers, @focus, @preceptor, @program_start, @program_end, @notes
       )`,
-      args: input.program,
+      args: {
+        program: program.program,
+        trainees_per_year: program.trainees_per_year,
+        minority_researchers: program.minority_researchers,
+        focus: program.focus,
+        preceptor: program.preceptor,
+        program_start: program.program_start,
+        program_end: program.program_end,
+        notes: program.notes ?? null,
+      },
     });
     saved.push("program");
   }

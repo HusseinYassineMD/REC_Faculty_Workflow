@@ -27,9 +27,9 @@ const SCHOLAR_QUESTIONS: (string | null)[] = [
   null,
   null,
   OPEN_QUESTIONS.currentOrPast,
-  OPEN_QUESTIONS.scholarOrTrainee,
   null,
   OPEN_QUESTIONS.researchArea,
+  null,
   OPEN_QUESTIONS.adrc,
   OPEN_QUESTIONS.adrd,
 ];
@@ -87,9 +87,6 @@ export default function ViewsBrowser({
   const [status, setStatus] = useState(
     params.get("status") === "Past" ? "Past" : params.get("status") === "Current" ? "Current" : "All"
   );
-  const [kind, setKind] = useState(
-    params.get("kind") === "Trainee" ? "Trainee" : params.get("kind") === "Scholar" ? "Scholar" : "All"
-  );
   const [level, setLevel] = useState("All");
   const [adrc, setAdrc] = useState("All");
   const [adrd, setAdrd] = useState("All");
@@ -115,21 +112,20 @@ export default function ViewsBrowser({
       if (status !== "All" && !row.current_or_past.toLowerCase().startsWith(status.toLowerCase())) {
         return false;
       }
-      if (kind !== "All" && !row.scholar_or_trainee.toLowerCase().includes(kind.toLowerCase())) {
-        return false;
-      }
       if (level !== "All" && (row.training_level ?? "") !== level) return false;
       if (adrc !== "All" && yesNoCell(row.adrc_affiliated) !== adrc) return false;
       if (adrd !== "All" && yesNoCell(row.adrd_field) !== adrd) return false;
       if (!q) return true;
-      return `${row.first_name} ${row.last_name} ${row.research_area ?? ""}`.toLowerCase().includes(q);
+      return `${row.first_name} ${row.last_name} ${row.research_area ?? ""} ${row.mentors ?? ""}`
+        .toLowerCase()
+        .includes(q);
     });
     return sortScholarsForTableG1(filtered).map((row) => ({
       key: `s-${row.id}`,
       cells: scholarToViewRow(row),
       actions: <ScholarCard person={row} menuOnly />,
     }));
-  }, [scholars, status, kind, level, adrc, adrd, query]);
+  }, [scholars, status, level, adrc, adrd, query]);
 
   const facultyRows = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -166,7 +162,7 @@ export default function ViewsBrowser({
   }, [programs, preceptor, query]);
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "scholars", label: "Scholar / trainee" },
+    { id: "scholars", label: "Scholars" },
     { id: "faculty", label: "Faculty" },
     { id: "programs", label: "Programs" },
   ];
@@ -187,8 +183,7 @@ export default function ViewsBrowser({
   );
   const filtersActive =
     query.trim() !== "" ||
-    (tab === "scholars" &&
-      (status !== "All" || kind !== "All" || level !== "All" || adrc !== "All" || adrd !== "All")) ||
+    (tab === "scholars" && (status !== "All" || level !== "All" || adrc !== "All" || adrd !== "All")) ||
     (tab === "faculty" && (theme !== "All" || committee !== "All")) ||
     (tab === "programs" && preceptor !== "All");
 
@@ -197,12 +192,11 @@ export default function ViewsBrowser({
       const next = current.filter((key) => visibleKeys.includes(key));
       return next.length === current.length ? current : next;
     });
-  }, [tab, status, kind, level, adrc, adrd, theme, committee, preceptor, query, scholars, faculty, programs]);
+  }, [tab, status, level, adrc, adrd, theme, committee, preceptor, query, scholars, faculty, programs]);
 
   function clearFilters() {
     setQuery("");
     setStatus("All");
-    setKind("All");
     setLevel("All");
     setAdrc("All");
     setAdrd("All");
@@ -276,7 +270,6 @@ export default function ViewsBrowser({
           {tab === "scholars" ? (
             <>
               <FilterSelect label="Current or past" value={status} options={["All", "Current", "Past"]} onChange={setStatus} />
-              <FilterSelect label="Scholar or trainee" value={kind} options={["All", "Scholar", "Trainee"]} onChange={setKind} />
               <FilterSelect label="Level of training" value={level} options={levels} onChange={setLevel} />
               <FilterSelect label="ADRC affiliated" value={adrc} options={["All", "Yes", "No"]} onChange={setAdrc} />
               <FilterSelect label="ADRD field" value={adrd} options={["All", "Yes", "No"]} onChange={setAdrd} />
@@ -296,7 +289,7 @@ export default function ViewsBrowser({
           <p className="text-sm text-slate-600">
             {rows.length} matching
             {selectedVisible.length > 0 ? ` · ${selectedVisible.length} selected` : ""}.
-            {tab === "scholars" ? " Sorted Current, then Scholar, then last name A–Z." : ""}
+            {tab === "scholars" ? " Sorted Current, then last name A–Z." : ""}
           </p>
           <button
             type="button"

@@ -166,13 +166,14 @@ export const PROGRAM_VIEW_HEADERS = [
   "Notes",
 ];
 
+/** Overview roster columns only — Table G1 stays on TABLE_G1_HEADERS. */
 export const SCHOLAR_VIEW_HEADERS = [
   "Last name",
   "First name",
   "Current / past",
-  "Scholar / trainee",
   "Level",
   "Research area",
+  "Mentors",
   "ADRC affiliated",
   "ADRD field",
 ];
@@ -182,9 +183,9 @@ export function scholarToViewRow(r: ScholarRow): string[] {
     r.last_name,
     r.first_name,
     formatCurrentOrPastTrainee(r),
-    formatScholarOrTraineeLabel(r),
     r.training_level ?? "",
     r.research_area ?? "",
+    (r.mentors ?? "").trim(),
     yesNoCell(r.adrc_affiliated),
     yesNoCell(r.adrd_field),
   ];
