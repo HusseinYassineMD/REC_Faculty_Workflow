@@ -19,7 +19,9 @@ export default async function RpprPreviewPage({
   const scholars = sortScholarsForTableG1(await listScholars());
   const g1Rows = scholars.map(scholarToTableG1Row);
   const g2Rows = [...TABLE_G2_ROWS, ...(await listStoredEvents())];
-  const initial = searchParams.table === "g2" ? "g2" : "g1";
+  // The static GitHub Pages export cannot read searchParams; the switcher reads ?table= in the browser instead.
+  const isStatic = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
+  const initial = !isStatic && searchParams?.table === "g2" ? "g2" : "g1";
 
   return (
     <AppShell

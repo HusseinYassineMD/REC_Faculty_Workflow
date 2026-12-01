@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useDemoToast } from "@/components/DemoToast";
 import { downloadRpprPdf } from "@/lib/download-table";
+import { G2_REPORT_YEAR, g2RowsForYear } from "@/lib/rppr-standards";
 
 export default function RpprDocuments({
   g1Headers,
@@ -17,6 +18,7 @@ export default function RpprDocuments({
 }) {
   const { show, Toast } = useDemoToast();
   const [busy, setBusy] = useState(false);
+  const reportG2Rows = g2RowsForYear(g2Rows);
 
   return (
     <section className="panel-3d mb-8 flex flex-wrap items-center justify-between gap-4 p-5 print:hidden sm:p-6">
@@ -24,7 +26,8 @@ export default function RpprDocuments({
       <div>
         <h2 className="font-display text-xl font-bold text-cpbh-navy">Download report</h2>
         <p className="mt-1 max-w-xl text-sm text-slate-600">
-          One PDF with every row in Table G1 and Table G2.
+          One PDF with every row in Table G1 and the {G2_REPORT_YEAR} sessions in Table G2 (
+          {reportG2Rows.length} of {g2Rows.length} sessions).
         </p>
       </div>
       <button
@@ -39,7 +42,8 @@ export default function RpprDocuments({
             g1Headers,
             g1Rows,
             g2Headers,
-            g2Rows,
+            g2Rows: reportG2Rows,
+            g2Year: G2_REPORT_YEAR,
           })
             .then(() => show("Downloaded rec-rppr.pdf"))
             .catch(() => show("The PDF could not be created. Try again."))

@@ -50,6 +50,21 @@ export const TABLE_G2_HEADERS = [
 /** REC Speaker Series sessions mapped onto the NACC Table G2 columns. */
 export const TABLE_G2_ROWS: string[][] = recEvents as string[][];
 
+/** Calendar year covered by the downloadable G2 report. */
+export const G2_REPORT_YEAR = 2026;
+
+/**
+ * Keep only G2 sessions dated in `year`. The session date sits in the first
+ * column ("Title — 2026-01-09. Presented by …"). Rows with no date (events
+ * added from the intake form) are kept, since their year cannot be told.
+ */
+export function g2RowsForYear(rows: string[][], year: number = G2_REPORT_YEAR): string[][] {
+  return rows.filter((row) => {
+    const match = (row[0] ?? "").match(/\b(20\d{2})-\d{2}-\d{2}\b/);
+    return match ? Number(match[1]) === year : true;
+  });
+}
+
 export const SCHOLAR_DEFINITION =
   "REC Scholars: early career investigators selected by the ADRC for structured educational programming and comprehensive ADRD mentorship (often 3–5 years tracking).";
 

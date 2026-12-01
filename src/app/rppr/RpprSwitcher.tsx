@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PrettyCell from "@/components/PrettyCell";
 
 type Panel = {
@@ -22,6 +22,10 @@ export default function RpprSwitcher({
   g2: Panel;
 }) {
   const [active, setActive] = useState<"g1" | "g2">(initial);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_SITE !== "1") return;
+    if (new URLSearchParams(window.location.search).get("table") === "g2") setActive("g2");
+  }, []);
   const panel = active === "g1" ? g1 : g2;
   const notes = (panel.questions ?? []).filter((question): question is string => Boolean(question));
 
