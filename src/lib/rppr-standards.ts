@@ -53,16 +53,29 @@ export const TABLE_G2_ROWS: string[][] = recEvents as string[][];
 /** Calendar year covered by the downloadable G2 report. */
 export const G2_REPORT_YEAR = 2026;
 
+/** This year's sessions only: Jan 1 – Oct 31, 2026 (inclusive). */
+export const G2_REPORT_START_DATE = "2026-01-01";
+export const G2_REPORT_END_DATE = "2026-10-31";
+export const G2_REPORT_LABEL = "Jan 1 – Oct 31, 2026";
+
 /**
- * Keep only G2 sessions dated in `year`. The session date sits in the first
- * column ("Title — 2026-01-09. Presented by …"). Rows with no date (events
- * added from the intake form) are kept, since their year cannot be told.
+ * Keep only G2 sessions dated 2026-01-01–2026-10-31. The session date sits in
+ * the first column ("Title — 2026-01-09. Presented by …"). Rows with no date
+ * (events added from the intake form) are kept, since their date cannot be told.
  */
 export function g2RowsForYear(rows: string[][], year: number = G2_REPORT_YEAR): string[][] {
   return rows.filter((row) => {
-    const match = (row[0] ?? "").match(/\b(20\d{2})-\d{2}-\d{2}\b/);
-    return match ? Number(match[1]) === year : true;
+    const match = (row[0] ?? "").match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+    if (!match) return true;
+    const date = match[1];
+    if (year === G2_REPORT_YEAR) return date >= G2_REPORT_START_DATE && date <= G2_REPORT_END_DATE;
+    return Number(date.slice(0, 4)) === year;
   });
+}
+
+/** Primary name: sessions in the downloadable report range (Jan 1 – Oct 31, 2026). */
+export function g2RowsInReportRange(rows: string[][]): string[][] {
+  return g2RowsForYear(rows, G2_REPORT_YEAR);
 }
 
 export const SCHOLAR_DEFINITION =

@@ -16,6 +16,7 @@ export async function downloadRpprPdf(doc: {
   g2Headers: string[];
   g2Rows: string[][];
   g2Year?: number;
+  g2Label?: string;
 }) {
   const { jsPDF } = await import("jspdf");
   const autoTable = (await import("jspdf-autotable")).default;
@@ -59,7 +60,11 @@ export async function downloadRpprPdf(doc: {
   );
   pdf.addPage();
   drawTable(
-    doc.g2Year ? `Table G2. Summary table of REC EVENTS (${doc.g2Year})` : "Table G2. Summary table of REC EVENTS",
+    doc.g2Label
+      ? `Table G2. Summary table of REC EVENTS (${doc.g2Label})`
+      : doc.g2Year
+        ? `Table G2. Summary table of REC EVENTS (${doc.g2Year})`
+        : "Table G2. Summary table of REC EVENTS",
     doc.g2Headers,
     doc.g2Rows,
     40

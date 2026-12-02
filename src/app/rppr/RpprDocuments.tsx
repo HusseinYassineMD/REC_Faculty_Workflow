@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDemoToast } from "@/components/DemoToast";
 import { downloadRpprPdf } from "@/lib/download-table";
-import { G2_REPORT_YEAR, g2RowsForYear } from "@/lib/rppr-standards";
+import { G2_REPORT_LABEL, g2RowsForYear } from "@/lib/rppr-standards";
 
 export default function RpprDocuments({
   g1Headers,
@@ -26,7 +26,7 @@ export default function RpprDocuments({
       <div>
         <h2 className="font-display text-xl font-bold text-cpbh-navy">Download report</h2>
         <p className="mt-1 max-w-xl text-sm text-slate-600">
-          One PDF with every row in Table G1 and the {G2_REPORT_YEAR} sessions in Table G2 (
+          One PDF with every row in Table G1 and the {G2_REPORT_LABEL} sessions in Table G2 (
           {reportG2Rows.length} of {g2Rows.length} sessions).
         </p>
       </div>
@@ -43,7 +43,7 @@ export default function RpprDocuments({
             g1Rows,
             g2Headers,
             g2Rows: reportG2Rows,
-            g2Year: G2_REPORT_YEAR,
+            g2Label: G2_REPORT_LABEL,
           })
             .then(() => show("Downloaded rec-rppr.pdf"))
             .catch(() => show("The PDF could not be created. Try again."))
