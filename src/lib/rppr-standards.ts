@@ -92,26 +92,6 @@ export function g2SessionDate(row: string[]): string | null {
   return isoDateOf(row[0]);
 }
 
-export type DatePeriod = { start: string | null; end: string | null };
-
-/**
- * The period a scholar is on record, from the dates we hold: the earliest start and the
- * latest end across mentorship, project and grant dates. A start with no end is treated as
- * still ongoing. No dates at all → { start: null, end: null }.
- */
-export function scholarPeriod(r: ScholarRow): DatePeriod {
-  const starts = [r.mentorship_start_date, r.project_start_date, r.grant_start_date]
-    .map(isoDateOf)
-    .filter((d): d is string => Boolean(d));
-  const ends = [r.mentorship_end_date, r.project_end_date, r.grant_end_date]
-    .map(isoDateOf)
-    .filter((d): d is string => Boolean(d));
-  return {
-    start: starts.length ? starts.reduce((a, b) => (a < b ? a : b)) : null,
-    end: ends.length ? ends.reduce((a, b) => (a > b ? a : b)) : null,
-  };
-}
-
 export type ReportDateFilter = {
   /** YYYY-MM-DD, inclusive. Empty/null = no lower limit. */
   from: string | null;
@@ -133,21 +113,6 @@ export function filterG2Rows(rows: string[][], filter: ReportDateFilter): string
     if (!date) return filter.includeUndated;
     if (filter.from && date < filter.from) return false;
     if (filter.to && date > filter.to) return false;
-    return true;
-  });
-}
-
-/**
- * G1: keep scholars whose period overlaps from–to. `periods` is parallel to `rows`.
- * Scholars with no dates on record follow `includeUndated`.
- */
-export function filterG1Rows(rows: string[][], periods: DatePeriod[], filter: ReportDateFilter): string[][] {
-  return rows.filter((_, i) => {
-    const p = periods[i] ?? { start: null, end: null };
-    if (!p.start && !p.end) return filter.includeUndated;
-    // Open-ended on either side when only one date is known.
-    if (filter.from && p.end && p.end < filter.from) return false;
-    if (filter.to && p.start && p.start > filter.to) return false;
     return true;
   });
 }

@@ -9,7 +9,6 @@ import {
   TABLE_G2_ROWS,
   sortScholarsForTableG1,
   scholarToTableG1Row,
-  scholarPeriod,
 } from "@/lib/rppr-standards";
 
 export default async function RpprPreviewPage({
@@ -19,7 +18,6 @@ export default async function RpprPreviewPage({
 }) {
   const scholars = sortScholarsForTableG1(await listScholars());
   const g1Rows = scholars.map(scholarToTableG1Row);
-  const g1Periods = scholars.map(scholarPeriod);
   const g2Rows = [...TABLE_G2_ROWS, ...(await listStoredEvents())];
   // The static GitHub Pages export cannot read searchParams; the switcher reads ?table= in the browser instead.
   const isStatic = process.env.NEXT_PUBLIC_STATIC_SITE === "1";
@@ -61,7 +59,6 @@ export default async function RpprPreviewPage({
       <RpprDocuments
         g1Headers={[...TABLE_G1_HEADERS]}
         g1Rows={g1Rows}
-        g1Periods={g1Periods}
         g2Headers={[...TABLE_G2_HEADERS]}
         g2Rows={g2Rows}
       />
