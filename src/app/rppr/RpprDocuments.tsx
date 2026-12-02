@@ -74,28 +74,6 @@ export default function RpprDocuments({
             <input id="g2_to" type="date" value={g2To} min={g2From || undefined} onChange={(e) => setG2To(e.target.value)} />
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn-ghost text-sm"
-            onClick={() => {
-              setG2From(G2_REPORT_START_DATE);
-              setG2To(G2_REPORT_END_DATE);
-            }}
-          >
-            Jan 1 – Oct 31, 2026
-          </button>
-          <button
-            type="button"
-            className="btn-ghost text-sm"
-            onClick={() => {
-              setG2From("");
-              setG2To("");
-            }}
-          >
-            All sessions
-          </button>
-        </div>
         <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" className="mt-0.5" checked={g2Undated} onChange={(e) => setG2Undated(e.target.checked)} />
           <span>Include events added from the intake form (no session date)</span>
