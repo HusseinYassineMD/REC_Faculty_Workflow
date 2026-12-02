@@ -13,7 +13,7 @@ export default async function ViewsPage() {
   return (
     <AppShell
       title="Overview"
-      subtitle="Scholars and trainees, faculty, and training programs. Filter the roster, then export the rows you need."
+      subtitle="Scholars, faculty, and training programs. Filter the roster, then export the rows you need."
     >
       <Suspense fallback={<p className="text-sm text-slate-500">Loading views…</p>}>
         <ViewsBrowser scholars={scholars} faculty={faculty} programs={programs} />

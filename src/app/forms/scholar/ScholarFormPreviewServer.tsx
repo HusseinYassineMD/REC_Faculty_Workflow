@@ -72,9 +72,8 @@ export default function ScholarFormPreviewServer({
               question={OPEN_QUESTIONS.scholarOrTrainee}
               hint={`${SCHOLAR_DEFINITION} ${TRAINEE_DEFINITION}`}
             >
-              <select id="scholar_or_trainee" disabled defaultValue={d.scholar_or_trainee}>
+              <select id="scholar_or_trainee" disabled defaultValue="Scholar">
                 <option>Scholar</option>
-                <option>Trainee</option>
               </select>
             </Field>
             <Field label="Level of training" name="training_level">

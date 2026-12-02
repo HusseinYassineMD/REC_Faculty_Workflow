@@ -73,9 +73,8 @@ export default async function EditableScholarForm({
               question={OPEN_QUESTIONS.scholarOrTrainee}
               hint={`${SCHOLAR_DEFINITION} ${TRAINEE_DEFINITION}`}
             >
-              <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue={row?.scholar_or_trainee ?? "Scholar"}>
+              <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue="Scholar">
                 <option>Scholar</option>
-                <option>Trainee</option>
               </select>
             </Field>
             <Field label="Level of training" name="training_level">

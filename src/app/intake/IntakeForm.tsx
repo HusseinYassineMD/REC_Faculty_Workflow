@@ -82,10 +82,9 @@ export default function IntakeForm() {
               question={OPEN_QUESTIONS.scholarOrTrainee}
               hint={`${SCHOLAR_DEFINITION} ${TRAINEE_DEFINITION}`}
             >
-              <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue="">
+              <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue="Scholar">
                 <option value="">—</option>
                 <option>Scholar</option>
-                <option>Trainee</option>
               </select>
             </Field>
             <Field label="Level of training" name="training_level">
