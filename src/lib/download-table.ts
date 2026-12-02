@@ -8,11 +8,24 @@ export function downloadCsv(filename: string, headers: string[], rows: string[][
   saveBlob(filename, blob);
 }
 
+// jsPDF's built-in fonts only cover Latin text; Greek letters (e.g. "PDGFRβ") would print garbled.
+const GREEK: Record<string, string> = {
+  α: "alpha", β: "beta", γ: "gamma", δ: "delta", ε: "epsilon", θ: "theta",
+  λ: "lambda", μ: "mu", π: "pi", σ: "sigma", τ: "tau", φ: "phi", ω: "omega",
+};
+function pdfText(value: string | null | undefined): string {
+  return String(value ?? "")
+    .replace(/[α-ωΑ-Ω]/g, (c) => GREEK[c] ?? "")
+    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/g, "");
+}
+
 export async function downloadRpprPdf(doc: {
   filename: string;
   title: string;
   g1Headers: string[];
   g1Rows: string[][];
+  /** Shown in the G1 heading, e.g. "Jan 1, 2026 – Oct 31, 2026". Omitted for "All dates". */
+  g1Label?: string;
   g2Headers: string[];
   g2Rows: string[][];
   g2Year?: number;
@@ -28,11 +41,14 @@ export async function downloadRpprPdf(doc: {
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(12);
     pdf.setTextColor(...navy);
-    pdf.text(heading, margin, startY);
+    pdf.text(pdfText(heading), margin, startY);
+    const empty = rows.length === 0;
     autoTable(pdf, {
       startY: startY + 10,
-      head: [headers],
-      body: rows.length ? rows : [headers.map(() => "")],
+      head: [headers.map(pdfText)],
+      body: empty
+        ? [["No rows in the selected date range.", ...headers.slice(1).map(() => "")]]
+        : rows.map((row) => row.map(pdfText)),
       margin: { left: margin, right: margin },
       styles: {
         font: "helvetica",
@@ -48,23 +64,22 @@ export async function downloadRpprPdf(doc: {
     });
   };
 
+  const withLabel = (base: string, label?: string) =>
+    label && label !== "All dates" ? `${base} (${label})` : base;
+
   pdf.setFont("helvetica", "bold");
   pdf.setFontSize(16);
   pdf.setTextColor(...navy);
-  pdf.text(doc.title, margin, 40);
+  pdf.text(pdfText(doc.title), margin, 40);
   drawTable(
-    "Table G1. Summary table of REC SCHOLARS and TRAINEES",
+    withLabel("Table G1. Summary table of REC SCHOLARS and TRAINEES", doc.g1Label),
     doc.g1Headers,
     doc.g1Rows,
     64
   );
   pdf.addPage();
   drawTable(
-    doc.g2Label
-      ? `Table G2. Summary table of REC EVENTS (${doc.g2Label})`
-      : doc.g2Year
-        ? `Table G2. Summary table of REC EVENTS (${doc.g2Year})`
-        : "Table G2. Summary table of REC EVENTS",
+    withLabel("Table G2. Summary table of REC EVENTS", doc.g2Label ?? (doc.g2Year ? String(doc.g2Year) : undefined)),
     doc.g2Headers,
     doc.g2Rows,
     40
