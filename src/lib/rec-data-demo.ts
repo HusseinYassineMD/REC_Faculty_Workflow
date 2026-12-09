@@ -22,12 +22,12 @@ export function getCounts() {
     current_scholars: scholars.filter(
       (s) =>
         s.current_or_past.toLowerCase() === "current" &&
-        s.scholar_or_trainee.toLowerCase() === "scholar"
+        s.scholar_or_trainee.toLowerCase().includes("scholar")
     ).length,
     current_trainees: scholars.filter(
       (s) =>
         s.current_or_past.toLowerCase() === "current" &&
-        s.scholar_or_trainee.toLowerCase() === "trainee"
+        s.scholar_or_trainee.toLowerCase().includes("trainee")
     ).length,
   };
 }

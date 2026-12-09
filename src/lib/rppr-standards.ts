@@ -161,10 +161,19 @@ export function formatCurrentOrPastTrainee(r: ScholarRow): string {
 }
 
 export function formatScholarOrTraineeLabel(r: ScholarRow): string {
-  const t = r.scholar_or_trainee.toLowerCase();
-  if (t.includes("scholar")) return "REC Scholar";
-  if (t.includes("trainee")) return "Trainee";
-  return r.scholar_or_trainee;
+  const t = (r.scholar_or_trainee ?? "").toLowerCase();
+  const parts: string[] = [];
+  if (t.includes("scholar")) parts.push("REC Scholar");
+  if (t.includes("trainee")) parts.push("ORE Trainee");
+  if (parts.length) return parts.join("; ");
+  return r.scholar_or_trainee ?? "";
+}
+
+/** Table G1 ADRC column — site name when known (UCI ADRC, USC ADRC, …), else Yes/No. */
+export function formatAdrcAffiliationCell(r: ScholarRow): string {
+  const site = (r.department ?? "").trim();
+  if (site) return site;
+  return yesNoCell(r.adrc_affiliated);
 }
 
 export function truncateResearchArea(text: string | null | undefined, max = 60): string {
@@ -185,9 +194,9 @@ export function scholarToTableG1Row(r: ScholarRow): string[] {
     formatCurrentOrPastTrainee(r),
     formatScholarOrTraineeLabel(r),
     r.training_level ?? "",
-    truncateResearchArea(r.research_area),
+    (r.research_area ?? "").trim(),
     r.progress ?? "",
-    yesNoCell(r.adrc_affiliated),
+    formatAdrcAffiliationCell(r),
     yesNoCell(r.adrd_field),
   ];
 }
@@ -253,7 +262,7 @@ export function scholarToViewRow(r: ScholarRow): string[] {
     r.training_level ?? "",
     r.research_area ?? "",
     (r.mentors ?? "").trim(),
-    yesNoCell(r.adrc_affiliated),
+    formatAdrcAffiliationCell(r),
     yesNoCell(r.adrd_field),
   ];
 }

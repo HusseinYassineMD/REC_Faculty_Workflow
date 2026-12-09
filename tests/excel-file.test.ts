@@ -25,7 +25,8 @@ function workbook(sheets: { name: string; rows: (string | number)[][] }[]) {
 async function asImport(fileName: string, sheets: { name: string; rows: (string | number)[][] }[]) {
   const file = path.join(dir, fileName);
   XLSX.writeFile(workbook(sheets), file);
-  return readWorkbook(await readFile(file));
+  const bytes = await readFile(file);
+  return readWorkbook(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 }
 
 describe("excel files imported three times", () => {
@@ -143,7 +144,8 @@ describe("excel files imported three times", () => {
 
     const csvPath = path.join(dir, "events.csv");
     await writeFile(csvPath, `"Event, date(s), sponsors",Attendance\nZzfile seminar check,12\n`, "utf8");
-    const csv = await readWorkbook(await readFile(csvPath));
+    const csvBytes = await readFile(csvPath);
+    const csv = await readWorkbook(csvBytes.buffer.slice(csvBytes.byteOffset, csvBytes.byteOffset + csvBytes.byteLength));
     const added = await importExcelRoster(csv);
     expect(added).toEqual({ href: "/?saved=1%20event%20added" });
     expect((await listStoredEvents()).some((row) => row[0] === "Zzfile seminar check")).toBe(true);
