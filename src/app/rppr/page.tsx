@@ -33,7 +33,8 @@ export default async function RpprPreviewPage({
         g1={{
           kicker: "Table G1",
           title: "REC scholars and trainees",
-          note: "Sorted current, then scholar, then last name.",
+          note:
+            "Year 7 Table G1 (Dec 4, 2026 · Duke Han corrections). Sorted current, then scholar, then last name. Gray rows: ORE Core trainees.",
           headers: [...TABLE_G1_HEADERS],
           questions: [
             null,

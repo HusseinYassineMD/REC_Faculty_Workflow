@@ -87,7 +87,7 @@ export default function RpprSwitcher({
             </thead>
             <tbody>
               {panel.rows.map((row, index) => (
-                <tr key={index}>
+                <tr key={index} className={String(row[2] ?? "").includes("ORE") ? "row-ore" : undefined}>
                   {row.map((cell, cellIndex) => (
                     <td key={cellIndex}>
                       <PrettyCell value={cell} emphasize={cellIndex === 0} />

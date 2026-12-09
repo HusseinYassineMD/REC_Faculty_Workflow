@@ -230,6 +230,10 @@ body {
     background: rgba(247, 249, 252, 0.95);
   }
 
+  .table-rppr tbody tr.row-ore td {
+    background: #d9d9d9;
+  }
+
   .table-rppr tbody tr {
     transition: background 160ms ease;
   }

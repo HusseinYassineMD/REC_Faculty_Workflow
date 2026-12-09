@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/FormSection";
 import type { FacultyRow, ProgramRow, ScholarRow } from "@/lib/types";
+import { formatScholarOrTraineeLabel } from "@/lib/rppr-standards";
 import {
   deleteFacultyRecord,
   deleteProgramRecord,
@@ -173,7 +174,9 @@ export function ScholarCard({ person, menuOnly = false }: { person: ScholarRow; 
           </div>
           <div className="flex flex-wrap gap-2">
             {person.current_or_past?.trim() ? <span className="pill-teal">{person.current_or_past}</span> : null}
-            {person.scholar_or_trainee?.trim() ? <span className="pill-navy">{person.scholar_or_trainee}</span> : null}
+            {person.scholar_or_trainee?.trim() ? (
+              <span className="pill-navy">{formatScholarOrTraineeLabel(person)}</span>
+            ) : null}
           </div>
           {person.training_level ? <p className="text-sm font-medium text-slate-700">{person.training_level}</p> : null}
           {person.research_area ? <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">{person.research_area}</p> : null}

@@ -184,12 +184,12 @@ export async function getCounts() {
     current_scholars: await countOf(
       database,
       `SELECT COUNT(*) AS c FROM scholars_trainees
-       WHERE lower(current_or_past) = 'current' AND lower(scholar_or_trainee) = 'scholar'`
+       WHERE lower(current_or_past) = 'current' AND lower(scholar_or_trainee) LIKE '%scholar%'`
     ),
     current_trainees: await countOf(
       database,
       `SELECT COUNT(*) AS c FROM scholars_trainees
-       WHERE lower(current_or_past) = 'current' AND lower(scholar_or_trainee) = 'trainee'`
+       WHERE lower(current_or_past) = 'current' AND lower(scholar_or_trainee) LIKE '%trainee%'`
     ),
   };
 }
