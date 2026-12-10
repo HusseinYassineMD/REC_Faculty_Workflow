@@ -34,7 +34,7 @@ export default async function RpprPreviewPage({
           kicker: "Table G1",
           title: "REC scholars and trainees",
           note:
-            "Year 7 Table G1 (Dec 4, 2026 · Duke Han corrections). Sorted current, then scholar, then last name. Gray rows: ORE Core trainees.",
+            "Matches the Lucy final G1 PDF (Dec 8, 2026) and NACC RL5 headers. REC scholars, then ORE trainees, then RCAD.",
           headers: [...TABLE_G1_HEADERS],
           questions: [
             null,

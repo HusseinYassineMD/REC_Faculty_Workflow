@@ -113,16 +113,7 @@ export default function ViewsBrowser({
         return false;
       }
       if (level !== "All" && (row.training_level ?? "") !== level) return false;
-      if (adrc !== "All") {
-        const cell = (row.department ?? "").trim() || yesNoCell(row.adrc_affiliated);
-        if (adrc === "Yes") {
-          if (!(cell === "Yes" || /ADRC$/i.test(cell))) return false;
-        } else if (adrc === "No") {
-          if (cell !== "No") return false;
-        } else if (cell !== adrc) {
-          return false;
-        }
-      }
+      if (adrc !== "All" && yesNoCell(row.adrc_affiliated) !== adrc) return false;
       if (adrd !== "All" && yesNoCell(row.adrd_field) !== adrd) return false;
       if (!q) return true;
       return `${row.first_name} ${row.last_name} ${row.research_area ?? ""} ${row.mentors ?? ""}`

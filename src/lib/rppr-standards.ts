@@ -53,13 +53,13 @@ export const TABLE_G2_ROWS: string[][] = recEvents as string[][];
 /** Calendar year covered by the downloadable G2 report. */
 export const G2_REPORT_YEAR = 2026;
 
-/** This year's sessions only: Jan 1 – Oct 31, 2026 (inclusive). */
+/** B2 narrative: 32 webinars between January 1 and November 1, 2026. */
 export const G2_REPORT_START_DATE = "2026-01-01";
-export const G2_REPORT_END_DATE = "2026-10-31";
-export const G2_REPORT_LABEL = "Jan 1 – Oct 31, 2026";
+export const G2_REPORT_END_DATE = "2026-11-01";
+export const G2_REPORT_LABEL = "Jan 1 – Nov 1, 2026";
 
 /**
- * Keep only G2 sessions dated 2026-01-01–2026-10-31. The session date sits in
+ * Keep only G2 sessions dated 2026-01-01–2026-11-01. The session date sits in
  * the first column ("Title — 2026-01-09. Presented by …"). Rows with no date
  * (events added from the intake form) are kept, since their date cannot be told.
  */
@@ -73,7 +73,7 @@ export function g2RowsForYear(rows: string[][], year: number = G2_REPORT_YEAR): 
   });
 }
 
-/** Primary name: sessions in the downloadable report range (Jan 1 – Oct 31, 2026). */
+/** Primary name: sessions in the downloadable report range (Jan 1 – Nov 1, 2026). */
 export function g2RowsInReportRange(rows: string[][]): string[][] {
   return g2RowsForYear(rows, G2_REPORT_YEAR);
 }
@@ -128,19 +128,22 @@ function isCurrent(r: ScholarRow): boolean {
 }
 
 function scholarTypeRank(r: ScholarRow): number {
-  const t = r.scholar_or_trainee.toLowerCase();
+  const t = (r.scholar_or_trainee ?? "").toLowerCase();
+  // Match the Lucy final G1 order: REC scholars, ORE trainees, then RCAD scholars.
+  if (t.includes("rcad")) return 2;
+  if (t.includes("ore") || (t.includes("trainee") && !t.includes("scholar"))) return 1;
   if (t.includes("scholar")) return 0;
   if (t.includes("trainee")) return 1;
-  return 2;
+  return 3;
 }
 
-/** Active → Past; then Scholar → Trainee; then last name A→Z. */
+/** REC scholars → ORE trainees → RCAD; Current before Past; then last name A→Z. */
 export function sortScholarsForTableG1(rows: ScholarRow[]): ScholarRow[] {
   return [...rows].sort((a, b) => {
-    const c = Number(isCurrent(b)) - Number(isCurrent(a));
-    if (c !== 0) return c;
     const t = scholarTypeRank(a) - scholarTypeRank(b);
     if (t !== 0) return t;
+    const c = Number(isCurrent(b)) - Number(isCurrent(a));
+    if (c !== 0) return c;
     return a.last_name.localeCompare(b.last_name, undefined, { sensitivity: "base" });
   });
 }
@@ -161,18 +164,24 @@ export function formatCurrentOrPastTrainee(r: ScholarRow): string {
 }
 
 export function formatScholarOrTraineeLabel(r: ScholarRow): string {
-  const t = (r.scholar_or_trainee ?? "").toLowerCase();
+  const raw = (r.scholar_or_trainee ?? "").trim();
+  const t = raw.toLowerCase();
+  if (!raw) return "";
+  // Keep RCAD and ORE labels as written on the NACC table (including mentor).
+  if (t.includes("rcad")) return /scholar/i.test(raw) ? raw.replace(/\s+/g, " ").trim() : "RCAD Scholar";
+  if (t.includes("ore trainee") || /^ore\b/.test(t)) return raw.replace(/\s+/g, " ").trim();
   const parts: string[] = [];
   if (t.includes("scholar")) parts.push("REC Scholar");
-  if (t.includes("trainee")) parts.push("ORE Trainee");
+  if (t.includes("trainee")) {
+    const mentor = (r.primary_preceptor ?? "").trim();
+    parts.push(mentor ? `ORE Trainee (${mentor})` : "ORE Trainee");
+  }
   if (parts.length) return parts.join("; ");
-  return r.scholar_or_trainee ?? "";
+  return raw;
 }
 
-/** Table G1 ADRC column — site name when known (UCI ADRC, USC ADRC, …), else Yes/No. */
+/** Table G1 ADRC column — Yes/No on the NACC template (site names only if stored without a Yes/No). */
 export function formatAdrcAffiliationCell(r: ScholarRow): string {
-  const site = (r.department ?? "").trim();
-  if (site) return site;
   return yesNoCell(r.adrc_affiliated);
 }
 

@@ -4,8 +4,8 @@ import { TABLE_G2_ROWS, filterG2Rows, isInvalidDateRange } from "@/lib/rppr-stan
 const none = { from: null, to: null };
 
 describe("filterG2Rows", () => {
-  it("Jan 1 – Oct 31, 2026 gives the 32 sessions", () => {
-    const rows = filterG2Rows(TABLE_G2_ROWS, { from: "2026-01-01", to: "2026-10-31", includeUndated: true });
+  it("Jan 1 – Nov 1, 2026 gives the 32 sessions", () => {
+    const rows = filterG2Rows(TABLE_G2_ROWS, { from: "2026-01-01", to: "2026-11-01", includeUndated: true });
     expect(rows.length).toBe(32);
   });
 
