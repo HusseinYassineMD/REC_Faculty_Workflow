@@ -85,6 +85,10 @@ export default function IntakeForm() {
               <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue="Scholar">
                 <option value="">—</option>
                 <option>Scholar</option>
+                <option>ORE Trainee (Aranda)</option>
+                <option>ORE Trainee (Ringman)</option>
+                <option>RCAD Scholar</option>
+                <option>Trainee</option>
               </select>
             </Field>
             <Field label="Level of training" name="training_level">

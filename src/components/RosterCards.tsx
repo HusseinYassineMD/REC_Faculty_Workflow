@@ -216,9 +216,17 @@ export function ScholarCard({ person, menuOnly = false }: { person: ScholarRow; 
               </select>
             </Field>
             <Field label="Scholar or trainee" name="scholar_or_trainee">
-              <select id="scholar_or_trainee" name="scholar_or_trainee" defaultValue="Scholar">
+              <select
+                id="scholar_or_trainee"
+                name="scholar_or_trainee"
+                defaultValue={person.scholar_or_trainee || "Scholar"}
+              >
                 <option value="">—</option>
                 <option>Scholar</option>
+                <option>ORE Trainee (Aranda)</option>
+                <option>ORE Trainee (Ringman)</option>
+                <option>RCAD Scholar</option>
+                <option>Trainee</option>
               </select>
             </Field>
             <Field label="Level of training" name="training_level">
