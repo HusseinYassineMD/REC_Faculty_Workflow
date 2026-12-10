@@ -1,47 +1,74 @@
-import { copyFile, rename, unlink, writeFile, mkdir } from "fs/promises";
+import { mkdir, writeFile, rm } from "fs/promises";
 import { execSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
 
+/**
+ * GitHub Pages is read-only and cannot save edits (Duke hit that error).
+ * Publish a tiny redirect site so the shared github.io link lands on the
+ * live Vercel app, where everyone shares one Turso database.
+ */
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const real = path.join(root, "src/server/rec-actions.ts");
-const bak = path.join(root, "src/server/rec-actions.ts.bak");
-const stub = path.join(root, "src/server/rec-actions.stub.ts");
-const reportsPage = path.join(root, "src/app/reports/page.tsx");
-const reportsPageBak = path.join(root, "src/app/reports/page.tsx.bak");
-const reportsPageStatic = path.join(root, "src/app/reports/page.static.tsx");
-const reportApi = path.join(root, "src/app/api/report/route.ts");
-const reportApiBak = path.join(root, "src/app/api/report/route.ts.bak");
+const LIVE_APP = "https://rec-faculty-workflow.vercel.app";
+const REPO_BASE = "/REC_Faculty_Workflow";
+
+function redirectHtml(targetPath = "/") {
+  const dest = `${LIVE_APP}${targetPath.startsWith("/") ? targetPath : `/${targetPath}`}`;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="0;url=${dest}" />
+  <link rel="canonical" href="${dest}" />
+  <title>REC Faculty Workflow</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; line-height: 1.5; color: #1a1a1a; }
+    a { color: #0b5fff; }
+  </style>
+  <script>
+    (function () {
+      var live = ${JSON.stringify(LIVE_APP)};
+      var base = ${JSON.stringify(REPO_BASE)};
+      var path = location.pathname || "/";
+      if (path.indexOf(base) === 0) path = path.slice(base.length) || "/";
+      if (path.charAt(0) !== "/") path = "/" + path;
+      location.replace(live + path + location.search + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <p>Opening the live REC Faculty Workflow…</p>
+  <p>If you are not redirected, <a href="${dest}">continue here</a>.</p>
+</body>
+</html>
+`;
+}
 
 async function main() {
-  await rename(real, bak);
-  await copyFile(stub, real);
-  await rename(reportsPage, reportsPageBak);
-  await copyFile(reportsPageStatic, reportsPage);
-  let hadApi = false;
-  try {
-    await rename(reportApi, reportApiBak);
-    hadApi = true;
-  } catch {
-    /* no api route */
-  }
   const sha =
     process.env.GITHUB_SHA?.trim() ||
     execSync("git rev-parse HEAD", { cwd: root, encoding: "utf-8" }).trim();
-  try {
-    execSync(`GITHUB_PAGES=true NEXT_PUBLIC_DEPLOY_SHA=${sha} next build`, {
-      cwd: root,
-      stdio: "inherit",
-    });
-    await mkdir(path.join(root, "out"), { recursive: true });
-    await writeFile(path.join(root, "out/deploy-version.txt"), `${sha}\n`);
-  } finally {
-    await unlink(reportsPage);
-    await rename(reportsPageBak, reportsPage);
-    await unlink(real);
-    await rename(bak, real);
-    if (hadApi) await rename(reportApiBak, reportApi);
+  const out = path.join(root, "out");
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
+  await mkdir(path.join(out, "intake"), { recursive: true });
+  await mkdir(path.join(out, "rppr"), { recursive: true });
+  await mkdir(path.join(out, "dashboard"), { recursive: true });
+  await mkdir(path.join(out, "views"), { recursive: true });
+
+  const pages = [
+    ["index.html", "/"],
+    ["404.html", "/"],
+    ["intake/index.html", "/intake/"],
+    ["rppr/index.html", "/rppr/"],
+    ["dashboard/index.html", "/"],
+    ["views/index.html", "/"],
+  ];
+  for (const [file, target] of pages) {
+    await writeFile(path.join(out, file), redirectHtml(target));
   }
+  await writeFile(path.join(out, "deploy-version.txt"), `${sha}\nredirect:${LIVE_APP}\n`);
+  console.log(`GitHub Pages redirect → ${LIVE_APP} (${sha.slice(0, 7)})`);
 }
 
 main().catch((err) => {

@@ -21,7 +21,7 @@ export default function IntakeForm() {
         onSubmit={(event) => {
           event.preventDefault();
           if (process.env.NEXT_PUBLIC_STATIC_SITE === "1") {
-            show("This preview does not save. Run the local app to store records in the database.");
+            show("Please use the live app to save: https://rec-faculty-workflow.vercel.app/");
             return;
           }
           const data = new FormData(event.currentTarget);

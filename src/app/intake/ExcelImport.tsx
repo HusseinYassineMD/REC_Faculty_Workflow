@@ -33,7 +33,7 @@ export default function ExcelImport() {
   function importRows() {
     if (!sheets || !plan) return;
     if (process.env.NEXT_PUBLIC_STATIC_SITE === "1") {
-      show("This preview does not save. Run the local app to import rows into the database.");
+      show("Please use the live app to import: https://rec-faculty-workflow.vercel.app/intake/");
       return;
     }
     setPending(true);

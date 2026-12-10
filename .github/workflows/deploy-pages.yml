@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - name: Verify demo roster JSON is committed
         run: test -f src/data/demo-roster.json
-      - name: Build static site
+      - name: Build GitHub Pages redirect to live app
         run: npm run build:pages
         env:
           GITHUB_SHA: ${{ github.sha }}

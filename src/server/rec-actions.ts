@@ -172,7 +172,7 @@ function refreshRoster() {
 
 function liveOnly(): { error: string } | null {
   if (process.env.NEXT_PUBLIC_STATIC_SITE === "1") {
-    return { error: "Editing needs the app server and database. The public preview cannot save." };
+    return { error: "Please use the live app to save changes: https://rec-faculty-workflow.vercel.app/" };
   }
   return null;
 }
@@ -261,7 +261,7 @@ export async function deleteProgramRecord(id: number): Promise<{ error: string }
 
 export async function saveIntake(formData: FormData): Promise<{ error: string } | { href: string }> {
   if (process.env.NEXT_PUBLIC_STATIC_SITE === "1") {
-    return { error: "Saving needs the app server and database. The public preview cannot save." };
+    return { error: "Please use the live app to save changes: https://rec-faculty-workflow.vercel.app/" };
   }
 
   const scholar: ScholarInsert | null = anyText(formData, personKeys) ? scholarFromForm(formData) : null;
@@ -302,7 +302,7 @@ export async function saveIntake(formData: FormData): Promise<{ error: string } 
 
 export async function importExcelRoster(sheets: SheetGrid[]): Promise<{ error: string } | { href: string }> {
   const blocked = liveOnly();
-  if (blocked) return { error: "Importing needs the app server and database. The public preview cannot save." };
+  if (blocked) return blocked;
   const safe = sanitizeSheets(sheets);
   if (!safe) return { error: "That spreadsheet could not be read. Use the Excel template on this page." };
 

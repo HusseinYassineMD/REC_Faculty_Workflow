@@ -148,18 +148,15 @@ describe("intake, edit, and delete", () => {
 
   it("blocks edit and delete on the read-only public preview", async () => {
     process.env.NEXT_PUBLIC_STATIC_SITE = "1";
-    await expect(updateScholarRecord(1, form({ first_name: "A", last_name: "B" }))).resolves.toEqual({
-      error: "Editing needs the app server and database. The public preview cannot save.",
-    });
-    await expect(deleteScholarRecord(1)).resolves.toEqual({
-      error: "Editing needs the app server and database. The public preview cannot save.",
-    });
-    await expect(saveIntake(form({ first_name: "A", last_name: "B" }))).resolves.toEqual({
-      error: "Saving needs the app server and database. The public preview cannot save.",
-    });
-    await expect(importExcelRoster([{ name: "Scholars and trainees", rows: [["Last name"], ["B"]] }])).resolves.toEqual({
-      error: "Importing needs the app server and database. The public preview cannot save.",
-    });
+    const hint = {
+      error: "Please use the live app to save changes: https://rec-faculty-workflow.vercel.app/",
+    };
+    await expect(updateScholarRecord(1, form({ first_name: "A", last_name: "B" }))).resolves.toEqual(hint);
+    await expect(deleteScholarRecord(1)).resolves.toEqual(hint);
+    await expect(saveIntake(form({ first_name: "A", last_name: "B" }))).resolves.toEqual(hint);
+    await expect(importExcelRoster([{ name: "Scholars and trainees", rows: [["Last name"], ["B"]] }])).resolves.toEqual(
+      hint
+    );
   });
 
   it("imports a spreadsheet row and updates that person without clearing other fields", async () => {

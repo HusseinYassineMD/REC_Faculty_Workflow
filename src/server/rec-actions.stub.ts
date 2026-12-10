@@ -1,38 +1,41 @@
-/** No-op stubs for static export (forms that import actions are not used on Pages). */
+/** No-op stubs for static export. Prefer redirecting github.io to the live Vercel app. */
+
+const LIVE = "https://rec-faculty-workflow.vercel.app/";
+const SAVE_HINT = `Please use the live app to save changes: ${LIVE}`;
 
 type Saved = { error: string } | { ok: true };
 type IntakeResult = { error: string } | { href: string };
 
 export async function updateScholarRecord(_id: number, _formData: FormData): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function deleteScholarRecord(_id: number): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function updateFacultyRecord(_id: number, _formData: FormData): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function deleteFacultyRecord(_id: number): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function updateProgramRecord(_id: number, _formData: FormData): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function deleteProgramRecord(_id: number): Promise<Saved> {
-  return { error: "This public site cannot store changes. Edit and delete are saved on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function saveIntake(_formData: FormData): Promise<IntakeResult> {
-  return { error: "This public site cannot store a new submission. The intake form saves on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function importExcelRoster(_sheets: unknown): Promise<IntakeResult> {
-  return { error: "This public site cannot import a spreadsheet. Excel import saves on the local app." };
+  return { error: SAVE_HINT };
 }
 
 export async function saveScholar(_formData: FormData) {
